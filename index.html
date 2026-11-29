@@ -12,13 +12,26 @@
   input, button { font-size:20px; padding:12px; border-radius:10px; border:none; }
   input { width:140px; text-align:center; }
   button { background:#ffd700; font-weight:bold; }
+  #title { position:absolute; top:12%; margin:0; font-size:34px;
+           user-select:none; -webkit-user-select:none;
+           -webkit-tap-highlight-color:transparent; }
+  #egg { display:none; position:fixed; inset:0; background:rgba(0,0,0,.85);
+         align-items:center; justify-content:center; flex-direction:column; gap:12px; }
+  #egg img { max-width:85%; max-height:70vh; border-radius:16px; }
 </style>
 </head>
 <body>
+  <h1 id="title">🍀 Лотерея удачи</h1>
   <h2>🎁 Угадай число от 1 до 100</h2>
   <p id="msg">Угадаешь, и получишь приз!</p>
   <input id="g" type="number" inputmode="numeric">
   <button onclick="check()">Проверить</button>
+
+  <div id="egg" onclick="this.style.display='none'">
+    <img src="friend.jpg" alt="">
+    <span>Нажми, чтобы закрыть</span>
+  </div>
+
 <script>
   const secret = Math.floor(Math.random() * 100) + 1;
   const prize = "aHR0cHM6Ly93d3cueW91dHViZS5jb20vd2F0Y2g/dj1kUXc0dzlXZ1hjUQ==";
@@ -27,6 +40,16 @@
   const msg = document.getElementById("msg");
 
   input.addEventListener("keydown", e => { if (e.key === "Enter") check(); });
+
+  // Пасхалка: 10 нажатий на название
+  let taps = 0;
+  document.getElementById("title").addEventListener("click", () => {
+    taps++;
+    if (taps >= 10) {
+      taps = 0;
+      document.getElementById("egg").style.display = "flex";
+    }
+  });
 
   function check() {
     const n = parseInt(input.value);
