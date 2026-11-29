@@ -29,6 +29,7 @@
 </head>
 <body>
   <h1 id="title">🍀 Лотерея удачи</h1>
+ <link rel="manifest" href="manifest.json">
   <h2>🎁 Угадай число от 1 до 100</h2>
   <p id="msg">Угадаешь, и получишь приз!</p>
   <div id="stats"></div>
@@ -177,6 +178,7 @@
     }
     if (infinite) updateStats();
   }
+  if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");
 </script>
 </body>
 </html>
