@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Лотерея удачи</title>
+<style>
+  body { margin:0; height:100vh; display:flex; flex-direction:column;
+         align-items:center; justify-content:center; gap:16px;
+         background:linear-gradient(135deg,#6a11cb,#2575fc);
+         font-family:sans-serif; color:#fff; text-align:center; }
+  input, button { font-size:20px; padding:12px; border-radius:10px; border:none; }
+  input { width:140px; text-align:center; }
+  button { background:#ffd700; font-weight:bold; }
+</style>
+</head>
+<body>
+  <h2>🎁 Угадай число от 1 до 100</h2>
+  <p id="msg">Угадаешь, и получишь приз!</p>
+  <input id="g" type="number" inputmode="numeric">
+  <button onclick="check()">Проверить</button>
+<script>
+  const secret = Math.floor(Math.random() * 100) + 1;
+  const prize = "aHR0cHM6Ly93d3cueW91dHViZS5jb20vd2F0Y2g/dj1kUXc0dzlXZ1hjUQ==";
+  let tries = 0;
+  function check() {
+    const n = parseInt(document.getElementById("g").value);
+    const msg = document.getElementById("msg");
+    if (isNaN(n)) { msg.textContent = "Введи число!"; return; }
+    tries++;
+    if (n < secret) msg.textContent = "Больше!";
+    else if (n > secret) msg.textContent = "Меньше!";
+    else {
+      msg.textContent = "Победа за " + tries + " попыток! Загружаю приз...";
+      setTimeout(() => location.href = atob(prize), 1500);
+    }
+  }
+</script>
+</body>
+</html>
