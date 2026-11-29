@@ -16,17 +16,29 @@
            user-select:none; -webkit-user-select:none;
            -webkit-tap-highlight-color:transparent; }
   #egg { display:none; position:fixed; inset:0; background:rgba(0,0,0,.85);
-         align-items:center; justify-content:center; flex-direction:column; gap:12px; }
+         align-items:center; justify-content:center; flex-direction:column; gap:12px; z-index:30; }
   #egg img { max-width:85%; max-height:70vh; border-radius:16px; }
   #confetti { position:fixed; inset:0; pointer-events:none; z-index:10; }
+  #after { display:none; position:fixed; bottom:6%; left:0; right:0;
+           justify-content:center; gap:12px; flex-wrap:wrap; z-index:20; }
+  #after button { font-size:17px; }
+  #after .alt { background:#fff; }
+  #stats { display:none; font-size:20px; font-weight:bold;
+           background:rgba(0,0,0,.25); padding:10px 18px; border-radius:12px; }
 </style>
 </head>
 <body>
   <h1 id="title">🍀 Лотерея удачи</h1>
   <h2>🎁 Угадай число от 1 до 100</h2>
   <p id="msg">Угадаешь, и получишь приз!</p>
+  <div id="stats"></div>
   <input id="g" type="number" inputmode="numeric">
   <button onclick="check()">Проверить</button>
+
+  <div id="after">
+    <button onclick="restart()">🔄 Начать сначала</button>
+    <button class="alt" onclick="startInfinite()">♾️ Бесконечный режим</button>
+  </div>
 
   <div id="egg" onclick="this.style.display='none'">
     <img src="friend.jpg" alt="">
@@ -36,11 +48,47 @@
   <canvas id="confetti"></canvas>
 
 <script>
-  const secret = Math.floor(Math.random() * 100) + 1;
   const prize = "aHR0cHM6Ly93d3cueW91dHViZS5jb20vd2F0Y2g/dj1kUXc0dzlXZ1hjUQ==";
-  let tries = 0;
+  const RICK_DELAY = 6000; // через сколько мс после победы откроется рикролл
+
+  let secret, tries, infinite, guessed, rickTimer;
   const input = document.getElementById("g");
   const msg = document.getElementById("msg");
+  const after = document.getElementById("after");
+  const stats = document.getElementById("stats");
+
+  function newNumber() { secret = Math.floor(Math.random() * 100) + 1; }
+
+  function restart() {
+    clearTimeout(rickTimer);
+    newNumber();
+    tries = 0;
+    guessed = 0;
+    infinite = false;
+    after.style.display = "none";
+    stats.style.display = "none";
+    msg.textContent = "Угадаешь, и получишь приз!";
+    input.value = "";
+  }
+
+  function startInfinite() {
+    clearTimeout(rickTimer);
+    newNumber();
+    tries = 0;
+    guessed = 0;
+    infinite = true;
+    after.style.display = "none";
+    msg.textContent = "♾️ Бесконечный режим! Угадывай сколько хочешь";
+    updateStats();
+    stats.style.display = "block";
+    input.value = "";
+  }
+
+  function updateStats() {
+    stats.textContent = "Попыток: " + tries + " | Угадано: " + guessed;
+  }
+
+  restart();
 
   input.addEventListener("keydown", e => { if (e.key === "Enter") check(); });
 
@@ -84,21 +132,27 @@
     animate();
   }
 
+  let animating = false;
   function animate() {
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-    pieces.forEach(p => {
-      p.y += p.speed;
-      p.x += p.drift;
-      p.angle += p.spin;
-      ctx.save();
-      ctx.translate(p.x, p.y);
-      ctx.rotate(p.angle);
-      ctx.fillStyle = p.color;
-      ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
-      ctx.restore();
-    });
-    pieces = pieces.filter(p => p.y < canvas.height + 30);
-    if (pieces.length) requestAnimationFrame(animate);
+    if (animating) return;
+    animating = true;
+    (function frame() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      pieces.forEach(p => {
+        p.y += p.speed;
+        p.x += p.drift;
+        p.angle += p.spin;
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.angle);
+        ctx.fillStyle = p.color;
+        ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+        ctx.restore();
+      });
+      pieces = pieces.filter(p => p.y < canvas.height + 30);
+      if (pieces.length) requestAnimationFrame(frame);
+      else animating = false;
+    })();
   }
 
   function check() {
@@ -107,13 +161,21 @@
     tries++;
     input.value = "";
     input.focus();
+
     if (n < secret) msg.textContent = n + " → Больше! (попытка " + tries + ")";
     else if (n > secret) msg.textContent = n + " → Меньше! (попытка " + tries + ")";
-    else {
+    else if (infinite) {
+      guessed++;
+      msg.textContent = "🎉 Угадал число " + n + "! Загадано новое";
+      launchConfetti();
+      newNumber();
+    } else {
       msg.textContent = "🎉 Победа за " + tries + " попыток! Загружаю приз...";
       launchConfetti();
-      setTimeout(() => location.href = atob(prize), 2000);
+      after.style.display = "flex";
+      rickTimer = setTimeout(() => location.href = atob(prize), RICK_DELAY);
     }
+    if (infinite) updateStats();
   }
 </script>
 </body>
